@@ -15,9 +15,12 @@ Every tool that reads a project takes an optional `project` slug. You need it on
 | `get_prompts` | `project`, period | How your brand does on each tracked prompt |
 | `get_sources` | `project`, period, `limit` (1 to 100, default 25) | The sites and pages AI cites, most cited first, with who wins the answers that cite them |
 | `get_gap_analysis` | `project`, period | The prompts each side leads, and the content findings that explain why |
-| `get_actions` | `project`, period, `kind` (`earned` or `owned`), `limit` | What to do next: the dashboard's Outreach and Your website actions, ranked |
+| `get_actions` | `project`, period, `kind` (`earned` or `owned`), `limit`, `includeClosed` | What to do next: the dashboard's Outreach and Your website actions, ranked. Each has the `id` the brief, article and action status tools take. Done and dismissed actions are left out unless `includeClosed` is `true`, which lists them with their mark (`closed`). `writing` says whether this key may write briefs and articles |
+| `get_article` | `project`, `action` | The article written for an Owned action, by its `id`: while it is written, its progress; once written, the title, meta description and body in Markdown, its references, the claims to check before publishing, and its refinements. After the usual JSON, a second text block holds the article as Markdown, ready to show |
+| `get_article_options` | `project`, `action`, `locale` | What can be chosen when writing an article for an action: the writer models with their credits, the types, lengths and languages, and the suggested type |
 | `get_cited_not_named` | `project`, period | How often each brand's own site is cited in answers that never name the brand |
 | `get_capture_status` | `project` | Whether a capture is running and how the last one ended |
+| `get_reports` | `project`, `limit` (1 to 100, default 20) | The project's reports, newest first: each one's `id`, status, period and markets, and for a ready one, PDF and HTML download links that open in a browser signed in to Lanesra, until 90 days after it was built. After the usual JSON, a second text block holds the list as Markdown |
 | `get_ai_referrals` | `project`, `locale`, `days` (7, 30 or 90) | Visits AI assistants send to your site and what they convert, from Google Analytics. Offered where AI referrals is turned on |
 | `get_agent_access` | `project` | Whether each AI engine can reach your website, from the latest check |
 | `get_webmcp_report` | `project` | What your site and competitors' sites offer AI agents through WebMCP. Offered where Agent experience is turned on |
@@ -45,12 +48,27 @@ Change tools are offered only when the key's role makes changes, and only the on
 | Prompts | `add_prompts`, `update_prompts`, `pause_prompts`, `resume_prompts` |
 | Competitors | `add_competitor`, `update_competitor` |
 | Captures | `plan_capture`, `start_capture`, `cancel_capture` |
-| Briefs | `generate_brief` |
+| Briefs | `generate_brief`, `refine_brief`, `undo_brief_refinement` |
+| Articles | `write_article`, `refine_article`, `undo_article_refinement` |
+| Actions | `set_action_status` |
+| Reports | `request_report`, `cancel_report` |
 | Brand Archetype | `start_archetype_setup`, `set_declared_archetype`, `add_brand_probes`, `add_custom_probe`, `remove_brand_probe`, `generate_archetype_brief` |
 
 **Captures spend credits.** `start_capture` only starts a capture that `plan_capture` quoted in the last 10 minutes, exactly as quoted. Show the quote to a person before starting it.
 
-**Changes are rate limited.** A key or app can make 60 changes an hour, and a company 500 a day. Further limits apply per project: 100 prompts added and 50 paused a day, 10 briefs a day, and 3 captures started a day, of at most 500 units each. A refused call says when to try again.
+**Writing needs a role that writes briefs,** such as Member: the brief and article tools are listed only then. When they aren't, `get_actions` answers `writing.available: false`, and `writing.how` says what to change in Lanesra.
+
+**Articles are written in the background.** `write_article` and `refine_article` answer at once, with `status` `queued` or `refining`. Call `get_article` about once a minute until the article is written: it takes a few minutes, and a refinement a minute or two. `write_article` takes the action's `id` and, optionally, `type`, `length`, `model`, `language`, `notes`, `research` and `locale`. Left out, it uses the suggested type, `standard`, the site's language and the default model, as `get_article_options` lists them. An action that already has an article is answered `exists`, unless you pass `replace: true`, which writes a new one and is charged again. `refine_article` takes up to 12 `comments`, each a `passage` quoted exactly as the article reads and a `comment`, and an optional `instruction` for the whole. `refine_brief` takes the same, for the brief, and is free. The undo tools restore the version before the last refinement, one step back, for free.
+
+**Articles cost credits.** An article is charged once it is written, less a brief already paid for the action, and a refinement costs a tenth of an article on its model. A call the credits can't cover is refused with `credits_exhausted`. One that would spend a free trial's last credits is refused with `trial_last_credits` until it is repeated with `confirmEndTrial: true`. Only set that once a person has agreed. Prices: [What it costs](https://docs.lanesra.ai/owned#what-it-costs).
+
+**Marking actions.** `set_action_status` takes an action's `id` and a `status`: `done`, `dismissed` with a `reason` (`already_done`, `not_relevant`, `cant_do` or `other`) and an optional `note`, or `open` to undo either. It needs a role that may mark actions, such as Member. The mark stays with the action if it leaves the list and comes back.
+
+**Reports spend credits.** `request_report` needs a role that may export reports, such as Member. It takes a period (`period`, `latest` by default or `all_time`, or `from` and `to`), `markets` as `list_projects` lists the locales (every active one by default), and optionally `competitors` by slug. It costs 5 credits per market, charged when the report is ready, and holds only the sections the key's role may read. It answers at once with `status` `queued` and the report's id. The report is built in a few minutes, and `get_reports` then gives its download links. Those links need a browser signed in to Lanesra: a key can't download them. A project builds one report at a time (`report_in_progress`), and needs a finished capture first (`report_no_data`). `credits_exhausted`, `trial_last_credits` and `confirmEndTrial` work as for articles. `cancel_report` takes the report's id as `report` while it is queued or building, and a cancelled report isn't charged.
+
+**Changes are rate limited.** A key or app can make 60 changes an hour, and a company 500 a day. Further limits apply per project: 100 prompts added and 50 paused a day, 10 briefs a day (brief refinements included), 25 articles and article refinements a day, 10 reports requested a day, and 3 captures started a day, of at most 500 units each. A refused call says when to try again.
+
+**Ready-made prompts.** The server also offers MCP prompts, which clients such as Claude Desktop and Claude Code list as commands. `write_articles` (arguments `count` and `language`) runs the article workflow above from a chat. See [MCP prompts](https://docs.lanesra.ai/mcp-prompts#ready-made-prompts).
 
 ## Example: rankings for one market over a range
 

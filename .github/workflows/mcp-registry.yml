@@ -1,0 +1,86 @@
+# Lists the Lanesra MCP server in the official MCP Registry
+# (registry.modelcontextprotocol.io) as ai.lanesra/mcp, from server.json.
+#
+# Dispatch only. `validate` (the default) checks server.json and publishes
+# nothing. `publish` lists server.json's version; the Registry refuses a
+# version it already has, so raise `version` in server.json before each
+# publish.
+#
+# The name ai.lanesra/* is proved by DNS: lanesra.ai's apex carries a TXT
+# record `v=MCPv1; k=ed25519; p=<public key>`, and the matching private key
+# (64 hex characters) is the repository secret MCP_REGISTRY_PRIVATE_KEY. To
+# rotate the key, replace the TXT record (do not leave the old one beside it,
+# the Registry tries it first and fails) and the secret together.
+#
+# GitHub-hosted runner: this repository is public.
+name: MCP Registry
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "validate checks server.json; publish lists its version in the Registry"
+        type: choice
+        options: [validate, publish]
+        default: validate
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mcp-registry
+  cancel-in-progress: false
+
+env:
+  PUBLISHER_VERSION: v1.8.21
+  DOMAIN: lanesra.ai
+
+jobs:
+  registry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install mcp-publisher
+        run: |
+          set -euo pipefail
+          base="https://github.com/modelcontextprotocol/registry/releases/download/$PUBLISHER_VERSION"
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          curl --fail --location --silent --show-error --output "$archive" "$base/$archive"
+          curl --fail --location --silent --show-error --output checksums.txt "$base/registry_${PUBLISHER_VERSION#v}_checksums.txt"
+          grep " $archive\$" checksums.txt | sha256sum --check -
+          tar -xzf "$archive" mcp-publisher
+
+      - name: Validate server.json
+        run: ./mcp-publisher validate
+
+      - name: Check the domain record
+        if: inputs.action == 'publish'
+        run: |
+          if ! dig +short TXT "$DOMAIN" | grep -q 'v=MCPv1; k=ed25519'; then
+            echo "::error::$DOMAIN has no v=MCPv1 TXT record at its apex. Add it in Cloudflare DNS first."
+            exit 1
+          fi
+
+      - name: Log in with the domain key
+        if: inputs.action == 'publish'
+        env:
+          MCP_PRIVATE_KEY: ${{ secrets.MCP_REGISTRY_PRIVATE_KEY }}
+        run: |
+          if [ -z "$MCP_PRIVATE_KEY" ]; then
+            echo "::error::The repository secret MCP_REGISTRY_PRIVATE_KEY is not set."
+            exit 1
+          fi
+          ./mcp-publisher login dns --domain "$DOMAIN"
+
+      - name: Publish
+        if: inputs.action == 'publish'
+        run: ./mcp-publisher publish
+
+      - name: Show the listing
+        if: inputs.action == 'publish'
+        run: |
+          curl --fail --silent --show-error \
+            "https://registry.modelcontextprotocol.io/v0.1/servers?search=ai.lanesra/mcp" \
+            | python3 -m json.tool

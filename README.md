@@ -52,6 +52,10 @@ curl -sS -X POST https://app.lanesra.ai/mcp \
 
 Each Python and Node folder also has one example using the official MCP SDK, for when you already build on it.
 
+## MCP Registry
+
+The server is listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/) as `ai.lanesra/mcp`, so MCP clients and directories that read the Registry can find it. [server.json](server.json) is that listing. The `ai.lanesra` name means the listing comes from the owner of lanesra.ai: the Registry checks a key published in that domain's DNS.
+
 ## Good to know
 
 - **Answers are captured on a schedule, not live.** Every project result carries `capturedAt`. Store it with the numbers, so a report always says how current it is.

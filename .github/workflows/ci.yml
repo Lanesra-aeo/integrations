@@ -53,7 +53,7 @@ jobs:
       - name: Shell scripts
         run: shellcheck examples/curl/*.sh examples/mcp-clients/*.sh
       - name: JSON files
-        run: for f in examples/mcp-clients/*.json tests/fixtures/*.json examples/node/package.json; do python3 -m json.tool "$f" > /dev/null; done
+        run: for f in server.json examples/mcp-clients/*.json tests/fixtures/*.json examples/node/package.json; do python3 -m json.tool "$f" > /dev/null; done
       - name: No real API keys
         run: |
           if grep -rEn 'lns_live_[a-z0-9]{32,}' --exclude-dir=.git .; then

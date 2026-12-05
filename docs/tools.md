@@ -13,6 +13,7 @@ Every tool that reads a project takes an optional `project` slug. You need it on
 | `get_brand_rankings` | `project`, period, `minMentions`, `limit` | Every tracked brand ranked by competitive score, with visibility, share of voice, position, sentiment, NPS and mentions (`brands`) |
 | `get_visibility_history` | `project`, period | Visibility and competitive score per UTC day for every tracked brand: `dates`, `brands` and `scores`, each brand's list aligned with `dates` |
 | `get_prompts` | `project`, period | How your brand does on each tracked prompt |
+| `get_keyword_demand` | `project`, period | Monthly Google searches for each topic's active Discovery prompts, up to ten searched keyword groups per topic that none of them cover (`uncovered`), and your visibility weighted by those searches, for the market and each topic (`demandWeightedVisibility`) |
 | `get_sources` | `project`, period, `limit` (1 to 100, default 25) | The sites and pages AI cites, most cited first, with who wins the answers that cite them |
 | `get_gap_analysis` | `project`, period | The prompts each side leads, and the content findings that explain why |
 | `get_actions` | `project`, period, `kind` (`earned` or `owned`), `limit`, `includeClosed` | What to do next: the dashboard's Outreach and Your website actions, ranked. Each has the `id` the brief, article and action status tools take. Done and dismissed actions are left out unless `includeClosed` is `true`, which lists them with their mark (`closed`). `writing` says whether this key may write briefs and articles |
@@ -52,9 +53,11 @@ Change tools are offered only when the key's role makes changes, and only the on
 | Articles | `write_article`, `refine_article`, `undo_article_refinement` |
 | Actions | `set_action_status` |
 | Reports | `request_report`, `cancel_report` |
-| Brand Archetype | `start_archetype_setup`, `set_declared_archetype`, `add_brand_probes`, `add_custom_probe`, `remove_brand_probe`, `generate_archetype_brief` |
+| Brand Archetype | `quote_archetype_setup`, `start_archetype_setup`, `set_declared_archetype`, `add_brand_probes`, `add_custom_probe`, `remove_brand_probe`, `generate_archetype_brief` |
 
 **Captures spend credits.** `start_capture` only starts a capture that `plan_capture` quoted in the last 10 minutes, exactly as quoted. Show the quote to a person before starting it.
+
+**Brand Archetype setup starts from a quote too.** `start_archetype_setup` only starts a setup that `quote_archetype_setup` quoted in the last 10 minutes. Pass the quote's `confirmationId`, its `maxCredits` as `expectedMaxCredits` (`null` when setup is free) and its `summary`, exactly as quoted. On an Agency plan setup is charged in credits at what its model calls cost, at most the quoted maximum; on other plans it is free. A quote that would cost more by the time you start (`plan_changed`), or that the credits no longer cover (`credits_exhausted`), starts nothing.
 
 **Writing needs a role that writes briefs,** such as Member: the brief and article tools are listed only then. When they aren't, `get_actions` answers `writing.available: false`, and `writing.how` says what to change in Lanesra.
 

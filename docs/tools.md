@@ -47,7 +47,7 @@ Change tools are offered only when the key's role makes changes, and only the on
 | Area | Tools |
 | --- | --- |
 | Prompts | `add_prompts`, `update_prompts`, `pause_prompts`, `resume_prompts` |
-| Competitors | `add_competitor`, `update_competitor` |
+| Competitors | `add_competitor`, `update_competitor`, `remove_competitor`, `merge_competitors` |
 | Captures | `plan_capture`, `start_capture`, `cancel_capture` |
 | Briefs | `generate_brief`, `refine_brief`, `undo_brief_refinement` |
 | Articles | `write_article`, `refine_article`, `undo_article_refinement` |

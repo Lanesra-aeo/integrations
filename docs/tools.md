@@ -55,7 +55,8 @@ Change tools are offered only when the key's role makes changes, and only the on
 
 | Area | Tools |
 | --- | --- |
-| Prompts | `add_prompts`, `update_prompts`, `pause_prompts`, `resume_prompts` |
+| Prompts | `add_prompts`, `update_prompts`, `pause_prompts`, `resume_prompts`, `delete_prompts` |
+| Topics and business areas | `create_topic`, `update_topic`, `archive_topic`, `restore_topic`, `create_area`, `update_area`, `merge_areas` |
 | Competitors | `add_competitor`, `update_competitor`, `remove_competitor`, `merge_competitors` |
 | Captures | `plan_capture`, `start_capture`, `cancel_capture` |
 | Briefs | `generate_brief`, `refine_brief`, `undo_brief_refinement` |
@@ -63,6 +64,10 @@ Change tools are offered only when the key's role makes changes, and only the on
 | Actions | `set_action_status` |
 | Reports | `request_report`, `cancel_report` |
 | Brand Archetype | `quote_archetype_setup`, `start_archetype_setup`, `set_declared_archetype`, `add_brand_probes`, `add_custom_probe`, `remove_brand_probe`, `generate_archetype_brief` |
+
+**Editing and deleting prompts.** `update_prompts` changes a prompt's tags, intent and short name (`shortTitle`), and a suggestion's wording (`text`). A tracked or paused prompt keeps its wording: add the new one with `add_prompts` and pause the old prompt. `delete_prompts` dismisses suggestions and deletes paused prompts with their captured answers, up to 20 per call. It can't be undone, and a tracked prompt must be paused first.
+
+**Topics and areas** are named by label: a topic in one market and language (`locale`), an area as `list_projects` lists it. `archive_topic` pauses the topic's prompts and dismisses its suggestions; `restore_topic` tracks them again, all or nothing, within your plan's slots. `merge_areas` can't be undone.
 
 **Captures spend credits.** `start_capture` only starts a capture that `plan_capture` quoted in the last 10 minutes, exactly as quoted. Show the quote to a person before starting it.
 

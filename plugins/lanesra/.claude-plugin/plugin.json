@@ -1,0 +1,13 @@
+{
+  "name": "lanesra",
+  "version": "1.0.0",
+  "description": "How AI answer engines like ChatGPT, Perplexity and Gemini talk about your brand: visibility, share of voice, competitors, cited sources and actions, over the Lanesra MCP server.",
+  "author": {
+    "name": "Lanesra",
+    "url": "https://lanesra.ai"
+  },
+  "homepage": "https://docs.lanesra.ai/mcp",
+  "repository": "https://github.com/Lanesra-aeo/integrations",
+  "license": "MIT",
+  "keywords": ["mcp", "ai-visibility", "aeo", "geo", "brand-monitoring", "share-of-voice"]
+}

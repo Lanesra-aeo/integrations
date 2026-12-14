@@ -1,0 +1,19 @@
+{
+  "name": "lanesra",
+  "owner": {
+    "name": "Lanesra",
+    "url": "https://lanesra.ai"
+  },
+  "metadata": {
+    "description": "Lanesra's plugin for Claude Code: AI-visibility data and actions over the Lanesra MCP server."
+  },
+  "plugins": [
+    {
+      "name": "lanesra",
+      "source": "./plugins/lanesra",
+      "description": "How AI answer engines like ChatGPT, Perplexity and Gemini talk about your brand, and what to do about it.",
+      "category": "marketing",
+      "homepage": "https://docs.lanesra.ai/mcp"
+    }
+  ]
+}

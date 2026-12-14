@@ -25,6 +25,21 @@ claude mcp add --transport http --scope user lanesra https://app.lanesra.ai/mcp 
 
 Check it with `claude mcp list`, then start a new Claude Code session.
 
+To sign in with OAuth instead of a key, install the Lanesra plugin from this repository, then run `/mcp` and sign in:
+
+```bash
+claude plugin marketplace add Lanesra-aeo/integrations
+claude plugin install lanesra@lanesra
+```
+
+## Gemini CLI
+
+Install the Lanesra extension from this repository, then run `/mcp auth lanesra` and sign in to Lanesra in the browser it opens:
+
+```bash
+gemini extensions install https://github.com/Lanesra-aeo/integrations
+```
+
 ## Claude Desktop
 
 Claude Desktop can't send a header to a remote server, so it goes through the `mcp-remote` bridge, which needs Node.js. Add this to `claude_desktop_config.json` (Settings → Developer → Edit Config), then quit and reopen Claude Desktop:

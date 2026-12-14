@@ -52,6 +52,21 @@ curl -sS -X POST https://app.lanesra.ai/mcp \
 
 Each Python and Node folder also has one example using the official MCP SDK, for when you already build on it.
 
+## Install as a plugin
+
+This repository is also a Claude Code plugin marketplace and a Gemini CLI extension. Both connect to the same endpoint and sign in to Lanesra with OAuth, so there is no key to paste. A connection made this way starts as Viewer, like ChatGPT's and Claude.ai's (see [Authentication](docs/authentication.md)).
+
+```bash
+# Claude Code
+claude plugin marketplace add Lanesra-aeo/integrations
+claude plugin install lanesra@lanesra
+
+# Gemini CLI
+gemini extensions install https://github.com/Lanesra-aeo/integrations
+```
+
+Then run `/mcp` in the assistant and sign in to Lanesra when it asks. The plugin is [plugins/lanesra](plugins/lanesra), the marketplace [.claude-plugin/marketplace.json](.claude-plugin/marketplace.json) and the extension [gemini-extension.json](gemini-extension.json).
+
 ## MCP Registry
 
 The server is listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/) as `ai.lanesra/mcp`, so MCP clients and directories that read the Registry can find it. [server.json](server.json) is that listing. The `ai.lanesra` name means the listing comes from the owner of lanesra.ai: the Registry checks a key published in that domain's DNS.

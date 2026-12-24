@@ -1,0 +1,8 @@
+{
+  "servers": {
+    "lanesra": {
+      "type": "http",
+      "url": "https://app.lanesra.ai/mcp"
+    }
+  }
+}

@@ -1,106 +1,41 @@
 # Connecting AI assistants
 
-Any client that speaks MCP over streamable HTTP can use Lanesra. The easiest way is **Integrations → MCP** in the Lanesra app: pick your assistant and copy a config with your personal key already in it. This page is for building the configs by hand.
+Add **Lanesra** as a remote MCP server with Streamable HTTP. Use this URL for production.
 
-Ready-to-edit copies of each config are in [`examples/mcp-clients`](../examples/mcp-clients). Replace `lns_live_your_key_here` with your key, and keep files that carry a key out of version control.
-
-## ChatGPT and Claude.ai
-
-These sign in to Lanesra with OAuth, so there is no key to copy. Add a custom connector with this URL, and approve the app on the Lanesra page it sends you to:
-
-```
+```text
 https://app.lanesra.ai/mcp
 ```
 
-- **ChatGPT:** Settings → Apps & Connectors → Create. Choose OAuth for authentication. If you don't see Create, turn on Developer mode under Advanced settings.
-- **Claude.ai:** Settings → Connectors → Add custom connector. Leave the advanced OAuth fields empty.
+Sign in on Lanesra, choose your workspace and check the return address before approving. The app starts with Viewer access. You need a verified email, an active plan with MCP access and a role that permits connecting apps. An account with only the built-in Viewer role cannot connect an app. Your workspace administrator may also restrict custom connectors.
 
-## Claude Code
+## Web and desktop assistants
 
-One command, run once in a terminal:
+These steps create a custom connection in your account. Directory availability depends on each provider. If you already connected Lanesra, try asking which projects you can see before creating another entry.
 
-```bash
-claude mcp add --transport http --scope user lanesra https://app.lanesra.ai/mcp --header "Authorization: Bearer lns_live_your_key_here"
+| Assistant | Where to add Lanesra |
+| --- | --- |
+| [ChatGPT](https://developers.openai.com/plugins/deploy/connect-chatgpt) | Open Plugins, choose **+ → Add custom MCP server**, enter the URL and select OAuth. Review the permissions and create the plugin. |
+| [Claude](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) | In **Connectors**, add a custom connector. Use OAuth with Claude’s published identity or automatic registration. An organization admin may need to add the connector first. |
+| [Gemini](https://support.google.com/gemini/answer/17209137?hl=en) | On the web, open **Settings → Connected Apps → Custom apps** and add the URL. Google currently limits setup to US adults with an eligible personal account, English and History enabled. |
+| [Perplexity](https://www.perplexity.ai/changelog/what-we-shipped---march-13-2026) | In **Settings → Connectors**, add a custom remote connector and select OAuth. Requires a plan that supports remote connectors. |
+| [Grok](https://docs.grok.com/grok/connectors) | On [Connectors](https://grok.com/connectors), choose **New Connector → Custom** and provide the URL. |
+| [Mistral Vibe Work](https://docs.mistral.ai/vibe/work/web/connectors/mcp-connectors) | As an administrator, choose **Connectors → Add Connector → Custom MCP Connector**. Enter the name and URL, then connect with OAuth. |
+
+## Developer tools and managed workspaces
+
+[Install the plugin](../README.md#install-as-a-plugin) for Codex, Claude Code or Gemini CLI. To configure only the server in Codex, you can also run the following command and follow the sign-in prompt.
+
+```sh
+codex mcp add lanesra --url https://app.lanesra.ai/mcp
 ```
 
-Check it with `claude mcp list`, then start a new Claude Code session.
+If Codex shows the server as signed out, run `codex mcp login lanesra`. Check with `codex mcp list`.
 
-To sign in with OAuth instead of a key, install the Lanesra plugin from this repository, then run `/mcp` and sign in:
+[Client configurations](../examples/mcp-clients) cover GitHub Copilot CLI, VS Code, Cursor, OpenCode v2 and Zed. The [Microsoft 365 instructions](../examples/mcp-clients#Microsoft-365-Copilot) include a manifest fragment for tenant administrators.
 
-```bash
-claude plugin marketplace add Lanesra-aeo/integrations
-claude plugin install lanesra@lanesra
-```
+## Verify the connection
 
-## Gemini CLI
-
-Install the Lanesra extension from this repository, then run `/mcp auth lanesra` and sign in to Lanesra in the browser it opens:
-
-```bash
-gemini extensions install https://github.com/Lanesra-aeo/integrations
-```
-
-## Claude Desktop
-
-Claude Desktop can't send a header to a remote server, so it goes through the `mcp-remote` bridge, which needs Node.js. Add this to `claude_desktop_config.json` (Settings → Developer → Edit Config), then quit and reopen Claude Desktop:
-
-```json
-{
-  "mcpServers": {
-    "lanesra": {
-      "command": "npx",
-      "args": ["-y", "mcp-remote", "https://app.lanesra.ai/mcp", "--header", "Authorization:Bearer lns_live_your_key_here"]
-    }
-  }
-}
-```
-
-## Cursor
-
-`~/.cursor/mcp.json` for every project, or `.cursor/mcp.json` for one:
-
-```json
-{
-  "mcpServers": {
-    "lanesra": {
-      "url": "https://app.lanesra.ai/mcp",
-      "headers": { "Authorization": "Bearer lns_live_your_key_here" }
-    }
-  }
-}
-```
-
-## VS Code
-
-`.vscode/mcp.json` in your workspace. VS Code lists servers under `servers`, not `mcpServers`:
-
-```json
-{
-  "servers": {
-    "lanesra": {
-      "type": "http",
-      "url": "https://app.lanesra.ai/mcp",
-      "headers": { "Authorization": "Bearer lns_live_your_key_here" }
-    }
-  }
-}
-```
-
-## Other clients
-
-Windsurf, Claude Code's project `.mcp.json` and most other clients read the standard block:
-
-```json
-{
-  "mcpServers": {
-    "lanesra": {
-      "type": "http",
-      "url": "https://app.lanesra.ai/mcp",
-      "headers": { "Authorization": "Bearer lns_live_your_key_here" }
-    }
-  }
-}
-```
+Ask “Which Lanesra projects can I access?” The first tool call may open sign-in even if the assistant already lists tools. Pick a returned project and ask for its visibility with the capture date. If a project is missing, check the selected workspace and [your role](authentication.md). Disconnect unused apps under **Integrations → MCP → Connections**.
 
 ## What to ask
 

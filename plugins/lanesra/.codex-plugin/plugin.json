@@ -1,0 +1,44 @@
+{
+  "name": "lanesra",
+  "version": "1.0.2",
+  "description": "Analyze brand visibility, competitors, and citations in AI search using a connected Lanesra project.",
+  "author": {
+    "name": "Lanesra AI",
+    "email": "support@lanesra.ai",
+    "url": "https://lanesra.ai"
+  },
+  "homepage": "https://lanesra.ai",
+  "keywords": [
+    "brand visibility",
+    "AI search",
+    "citations",
+    "analytics"
+  ],
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Lanesra",
+    "shortDescription": "Track brand visibility in AI",
+    "longDescription": "Check when AI answers last mentioned your brand, compare competitors and trace citations back to the pages they link to. Sign in to Lanesra and choose a workspace. New connections start with read access.",
+    "developerName": "Lanesra AI",
+    "category": "Data & Analytics",
+    "capabilities": [
+      "Compare brand visibility",
+      "Analyze cited sources",
+      "Chart visibility over time",
+      "Manage tracked prompts with permission"
+    ],
+    "websiteURL": "https://lanesra.ai",
+    "supportURL": "https://lanesra.ai/contact",
+    "privacyPolicyURL": "https://lanesra.ai/privacy-policy",
+    "termsOfServiceURL": "https://lanesra.ai/terms-of-service",
+    "defaultPrompt": [
+      "Which Lanesra projects can I access?",
+      "Compare my brand’s visibility with competitors and include the capture date.",
+      "Which sources mention competitors more often than my brand?"
+    ],
+    "composerIcon": "./assets/lanesra.png",
+    "logo": "./assets/lanesra.png",
+    "composerIconDark": "./assets/lanesra-dark.png",
+    "logoDark": "./assets/lanesra-dark.png"
+  }
+}

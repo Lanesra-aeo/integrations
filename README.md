@@ -13,6 +13,10 @@ The full product documentation lives at **[docs.lanesra.ai](https://docs.lanesra
 - **Alerts.** Check visibility daily and flag a drop.
 - **Custom agents.** Give your own AI agent the same tools Claude, ChatGPT and Cursor get.
 
+## Connect an assistant
+
+Use [the setup guide](docs/ai-assistants.md) for ChatGPT, Claude, Gemini, Perplexity, Grok and Mistral Vibe. For editors and Copilot, choose a [client configuration](examples/mcp-clients).
+
 ## Quickstart
 
 1. In the Lanesra app, open **Integrations → API keys** and create a key. The company owner and project Admins can create keys. It starts with `lns_live_` and is shown once. See [Authentication](docs/authentication.md).
@@ -54,9 +58,13 @@ Each Python and Node folder also has one example using the official MCP SDK, for
 
 ## Install as a plugin
 
-This repository is also a Claude Code plugin marketplace and a Gemini CLI extension. Both connect to the same endpoint and sign in to Lanesra with OAuth, so there is no key to paste. A connection made this way starts as Viewer, like ChatGPT's and Claude.ai's (see [Authentication](docs/authentication.md)).
+This repository includes plugins for Codex and Claude Code and an extension for Gemini CLI. All three connect to the same endpoint and sign in to Lanesra with OAuth, so there is no key to paste. A connection made this way starts as Viewer, like ChatGPT's and Claude.ai's (see [Authentication](docs/authentication.md)).
 
 ```bash
+# Codex
+codex plugin marketplace add Lanesra-aeo/integrations
+codex plugin add lanesra@lanesra
+
 # Claude Code
 claude plugin marketplace add Lanesra-aeo/integrations
 claude plugin install lanesra@lanesra
@@ -65,7 +73,7 @@ claude plugin install lanesra@lanesra
 gemini extensions install https://github.com/Lanesra-aeo/integrations
 ```
 
-Then run `/mcp` in the assistant and sign in to Lanesra when it asks. The plugin is [plugins/lanesra](plugins/lanesra), the marketplace [.claude-plugin/marketplace.json](.claude-plugin/marketplace.json) and the extension [gemini-extension.json](gemini-extension.json).
+In Codex, check `codex mcp list` and run `codex mcp login lanesra` if needed. In Claude Code run `/mcp` and in Gemini CLI run `/mcp auth lanesra` to sign in. The plugin is [plugins/lanesra](plugins/lanesra), the marketplace [.claude-plugin/marketplace.json](.claude-plugin/marketplace.json) and the extension [gemini-extension.json](gemini-extension.json).
 
 ## MCP Registry
 

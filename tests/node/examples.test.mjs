@@ -123,3 +123,41 @@ describe("weekly report", () => {
     assert.match(report, /…\n9\. Acme \(you\)/)
   })
 })
+
+describe("assistant setup", () => {
+  const json = (path) => JSON.parse(readFileSync(new URL("../../" + path, import.meta.url), "utf8"))
+  const client = (name) => json("examples/mcp-clients/" + name + ".json")
+  const url = "https://app.lanesra.ai/mcp"
+
+  test("the marketplace ships the same key-free server for Claude Code and Codex", () => {
+    const { source } = json(".claude-plugin/marketplace.json").plugins.find((plugin) => plugin.name === "lanesra")
+    const codex = json(source + "/.codex-plugin/plugin.json")
+    assert.equal(codex.name, json(source + "/.claude-plugin/plugin.json").name)
+    assert.equal(codex.homepage, "https://lanesra.ai")
+    assert.equal(codex.mcpServers, "./.mcp.json")
+    assert.deepEqual(json(source + "/" + codex.mcpServers), { mcpServers: { lanesra: { type: "http", url } } })
+    for (const key of ["composerIcon", "composerIconDark", "logo", "logoDark"]) {
+      const file = new URL("../../" + source + "/" + codex.interface[key], import.meta.url)
+      assert.equal(readFileSync(file).subarray(0, 8).toString("hex"), "89504e470d0a1a0a")
+    }
+    assert.deepEqual(json("gemini-extension.json").mcpServers.lanesra, { httpUrl: url })
+    assert.deepEqual(json("server.json").remotes, [{ type: "streamable-http", url }])
+  })
+
+  test("each editor uses its own remote server shape without a credential", () => {
+    assert.deepEqual(client("cursor.oauth"), { mcpServers: { lanesra: { url } } })
+    assert.deepEqual(client("vscode.oauth"), { servers: { lanesra: { type: "http", url } } })
+    assert.deepEqual(client("zed.settings"), { context_servers: { lanesra: { url } } })
+    assert.deepEqual(client("opencode").mcp, { servers: { lanesra: { type: "remote", url } } })
+  })
+
+  test("Copilot CLI enables a bounded set of reads and Microsoft 365 leaves the tenant ID to the admin", () => {
+    const tools = ["list_projects", "get_visibility_overview", "get_visibility_history", "get_brand_rankings", "get_sources", "explain_metric"]
+    assert.deepEqual(client("copilot.mcp-config"), { mcpServers: { lanesra: { type: "http", url, tools } } })
+    const [connector] = client("microsoft365.fragment").agentConnectors
+    assert.deepEqual(connector.toolSource.remoteMcpServer, {
+      mcpServerUrl: url,
+      authorization: { type: "DynamicClientRegistration", referenceId: "REPLACE_WITH_DCR_CONFIG_ID" },
+    })
+  })
+})

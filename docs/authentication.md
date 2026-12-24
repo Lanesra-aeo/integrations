@@ -1,6 +1,6 @@
 # Authentication
 
-Every request to `https://app.lanesra.ai/mcp` carries a credential as a bearer token:
+Calls that read workspace data or make changes on `https://app.lanesra.ai/mcp` carry a bearer token. For example, a script can send an API key.
 
 ```
 Authorization: Bearer lns_live_…
@@ -44,9 +44,9 @@ A Lanesra project is one tracked brand. A key that reads one project needs no `p
 
 ## Signing in instead of a key
 
-ChatGPT and Claude.ai connect by signing in to Lanesra with OAuth, so they need no key. The person approves the app on a Lanesra page and picks the workspace. The app then reads what that person's own key would, starting as Viewer.
+[OAuth clients](ai-assistants.md) sign in to Lanesra without a personal key. The person approves the app on a Lanesra page and picks the workspace. The app then reads what that person's own key would, starting as Viewer.
 
-A client that supports MCP authorization discovers this on its own. An unauthenticated request returns `401` with this header:
+A client that supports MCP authorization discovers this on its own. Discovery methods such as `initialize` and `tools/list` can succeed before sign-in. An unauthenticated `tools/call` returns `401` with this header:
 
 ```
 WWW-Authenticate: Bearer realm="lanesra", resource_metadata="https://app.lanesra.ai/.well-known/oauth-protected-resource/mcp"

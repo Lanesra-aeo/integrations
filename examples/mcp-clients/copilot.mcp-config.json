@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "lanesra": {
+      "type": "http",
+      "url": "https://app.lanesra.ai/mcp",
+      "tools": [
+        "list_projects",
+        "get_visibility_overview",
+        "get_visibility_history",
+        "get_brand_rankings",
+        "get_sources",
+        "explain_metric"
+      ]
+    }
+  }
+}

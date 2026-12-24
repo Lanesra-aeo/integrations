@@ -1,0 +1,18 @@
+{
+  "agentConnectors": [
+    {
+      "id": "lanesra",
+      "displayName": "Lanesra",
+      "description": "Compare brand visibility in AI answers, track rankings and review cited pages.",
+      "toolSource": {
+        "remoteMcpServer": {
+          "mcpServerUrl": "https://app.lanesra.ai/mcp",
+          "authorization": {
+            "type": "DynamicClientRegistration",
+            "referenceId": "REPLACE_WITH_DCR_CONFIG_ID"
+          }
+        }
+      }
+    }
+  ]
+}

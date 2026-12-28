@@ -2,7 +2,7 @@
 
 Read your [Lanesra](https://lanesra.ai) AI-visibility data from your own code, reports and AI agents.
 
-Lanesra tracks how AI answer engines (ChatGPT, Perplexity, Gemini, Copilot, Google AI Mode and AI Overviews) talk about your brand. Everything the dashboard shows is also available over one endpoint, the Lanesra MCP server, which speaks plain JSON-RPC over HTTP. This repository explains that endpoint for developers and gives you working examples to start from.
+Lanesra tracks how AI answer engines (ChatGPT, Perplexity, Gemini, Copilot, Google AI Mode and AI Overviews) talk about your brand. Use the Lanesra MCP server over HTTP to compare visibility, trace citations or check a capture. This repository explains that endpoint for developers and gives you working examples to start from.
 
 The full product documentation lives at **[docs.lanesra.ai](https://docs.lanesra.ai)**.
 
@@ -16,6 +16,8 @@ The full product documentation lives at **[docs.lanesra.ai](https://docs.lanesra
 ## Connect an assistant
 
 Use [the setup guide](docs/ai-assistants.md) for ChatGPT, Claude, Gemini, Perplexity, Grok and Mistral Vibe. For editors and Copilot, choose a [client configuration](examples/mcp-clients).
+
+For a new brand, see [Project setup and permissions](docs/tools.md#project-setup-and-permissions). You can enter products and competitors by hand when a website blocks reading. A new connection starts with read access.
 
 ## Quickstart
 

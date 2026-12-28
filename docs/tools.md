@@ -1,6 +1,6 @@
 # Tools
 
-Every tool the Lanesra endpoint offers, with its arguments. For the full description of each result, see [MCP tools](https://docs.lanesra.ai/mcp-tools) on docs.lanesra.ai. For the exact argument schemas, call `tools/list`.
+The public catalog lists available definitions. Sign in to see which tools your connection can use. For the full description of each result, see [MCP tools](https://docs.lanesra.ai/mcp-tools) on docs.lanesra.ai. For the exact argument schemas, call `tools/list`.
 
 Every tool that reads a project takes an optional `project` slug. You need it only when your key reads more than one project. Tools marked **period** also take `locale`, `period`, `from` and `to`, described in [Making requests](making-requests.md#market-language-and-period). Tools marked **filters** also take the dashboard's filters, each by name: `engines`, `topics`, `areas`, `tags` (with `tagsMode`, `any` or `all`), `promptTypes` (`learn`, `discover`, `validate`, `compare`) and `competitors`. A name the project doesn't have is answered with the names it does, and the result lists the filters it applied under `filters`. See [Filters](https://docs.lanesra.ai/mcp-tools#filters).
 
@@ -29,7 +29,7 @@ Text written by AI engines (answers, the words they use about your brand, their 
 | `get_answers` | `project`, `prompt`, period, `engines`, `limit` (1 to 50, default 20), `cursor` | One prompt's answers, newest first, a page at a time: each one's `answerId`, engine, opening text, the brands it names and the pages it cites. `nextCursor` gives the next page |
 | `get_answer` | `project`, `answerId` | One answer's whole text |
 | `get_fact_accuracy` | `project`, period, `examples` (0 to 5, default 2) | Whether AI answers get your brand's facts right: each fact's verdicts with examples, your competitors' facts, which kinds of claim your fact sheet can check, and facts that changed at their source |
-| `get_capture_status` | `project` | Whether a capture is running and how the last one ended |
+| `get_capture_status` | `project` | The schedule, whether a capture is running and how the last one ended |
 | `get_reports` | `project`, `limit` (1 to 100, default 20) | The project's reports, newest first: each one's `id`, status, period and markets, and for a ready one, PDF and HTML download links that open in a browser signed in to Lanesra, until 90 days after it was built. After the usual JSON, a second text block holds the list as Markdown |
 | `get_ai_referrals` | `project`, `locale`, `days` (7, 30 or 90) | Visits AI assistants send to your site and what they convert, from Google Analytics. Offered where AI referrals is turned on |
 | `get_agent_access` | `project` | Whether each AI engine can reach your website, from the latest check |
@@ -55,7 +55,11 @@ Change tools are offered only when the key's role makes changes, and only the on
 
 | Area | Tools |
 | --- | --- |
-| Prompts | `add_prompts`, `update_prompts`, `pause_prompts`, `resume_prompts`, `delete_prompts` |
+| Project creation | `create_project` |
+| Guided setup | `start_project_setup`, `set_setup_profile`, `set_setup_topics`, `set_setup_prompts`, `get_project_setup`, `quote_project_setup`, `create_project_from_setup` |
+| Project settings | `set_capture_schedule`, `update_project_profile` |
+| Website checks | `start_agent_access_check`, `start_webmcp_check`, `retry_site_read` |
+| Prompts | `suggest_prompts`, `add_prompts`, `update_prompts`, `pause_prompts`, `resume_prompts`, `delete_prompts` |
 | Topics and business areas | `create_topic`, `update_topic`, `archive_topic`, `restore_topic`, `create_area`, `update_area`, `merge_areas` |
 | Competitors | `add_competitor`, `update_competitor`, `remove_competitor`, `merge_competitors` |
 | Captures | `plan_capture`, `start_capture`, `cancel_capture` |
@@ -86,6 +90,37 @@ Change tools are offered only when the key's role makes changes, and only the on
 **Changes are rate limited.** A key or app can make 60 changes an hour, and a company 500 a day. Further limits apply per project: 100 prompts added and 50 paused a day, 10 briefs a day (brief refinements included), 25 articles and article refinements a day, 10 reports requested a day, and 3 captures started a day, of at most 500 units each. A refused call says when to try again.
 
 **Ready-made prompts.** The server also offers MCP prompts, which clients such as Claude Desktop and Claude Code list as commands. `write_articles` (arguments `count` and `language`) runs the article workflow above from a chat. See [MCP prompts](https://docs.lanesra.ai/mcp-prompts#ready-made-prompts).
+
+## Project setup and permissions
+
+Start with `list_projects` to confirm the workspace. Check the tools offered after sign-in. A personal key or an OAuth connection can only act within the person's own access. Company and service keys cannot create projects or change these settings.
+
+| Task | Required access |
+| --- | --- |
+| Create a project or start guided setup | Verified workspace owner or Admin of an active project, with a personal connection set to Member and edit access. A first capture also requires `capture.run` and spend access. |
+| Change the schedule | A custom role with `settings.write`, `capture.run` and `captures.read`, plus edit and spend access. Company plans have a fixed schedule. |
+| Change the profile | A custom role with `settings.write`, `competitors.write` and `visibility.read`, plus edit access. |
+
+**Manual setup.** Confirm the name and domain before calling `create_project`. It checks the workspace limit and accepts these arguments even if the site blocks the reader.
+
+```json
+{
+  "name": "Acme", "domain": "example.com", "companyCountry": "NO",
+  "market": "GB", "language": "en", "focusCities": ["London"],
+  "industry": "Air travel", "products": ["Direct flights"],
+  "competitors": ["Example Air"], "engineIds": ["cloro:chatgpt"]
+}
+```
+
+This creates the project without starting a capture. Repeating the request for a site you already manage returns the existing project. Use the returned slug for subsequent calls.
+
+**Guided setup.** Start with `start_project_setup` and pass the returned `setup` to the profile, topics and prompts steps in order. Choose `by: "agent"` to supply values or `by: "lanesra"` for generation. Read `get_project_setup` between steps. A draft lasts seven days. Use `quote_project_setup` to check the price or set `firstRun: false` to skip the initial capture. Show the summary to the user. After approval, send the unchanged `summary`, `confirmationId` and `setup` to `create_project_from_setup` within ten minutes.
+
+**Prompts and schedules.** Setup accepts up to 25 prompts. For more, call `suggest_prompts` with the project and topic. Pass rejected drafts in `exclude` to avoid repeats. Confirm selected texts before using `add_prompts` for each topic, up to 50 per call subject to plan limits. On a daily schedule this can immediately spend credits. To run once, confirm the switch to `on_demand` before adding prompts, then quote and approve a single capture. `set_capture_schedule` takes `project` and `schedule` (`daily` or `on_demand`). Check `get_capture_status` afterward. An active capture continues.
+
+**Profile.** `update_project_profile` replaces only supplied lists of `products` and `focusCities`. Confirm replacements first. Use `addOwnDomains` and `removeOwnDomains` for secondary domains. The primary domain stays in place.
+
+**Website checks.** After confirmation, pass `project` and `confirm: true` to `start_agent_access_check` or `start_webmcp_check`. Read `get_agent_access` or `get_webmcp_report` for results. A blocked site read can be retried after five minutes using `retry_site_read`. If a price is quoted, ask for approval before setting `expectedMaxCredits`. Check `get_brand_archetype` for progress.
 
 ## Example: rankings for one market over a range
 

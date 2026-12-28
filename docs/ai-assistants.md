@@ -37,6 +37,10 @@ If Codex shows the server as signed out, run `codex mcp login lanesra`. Check wi
 
 Ask “Which Lanesra projects can I access?” The first tool call may open sign-in even if the assistant already lists tools. Pick a returned project and ask for its visibility with the capture date. If a project is missing, check the selected workspace and [your role](authentication.md). Disconnect unused apps under **Integrations → MCP → Connections**.
 
+## Refresh an existing connection
+
+Keep the existing server URL. Refresh the tool list in the client or start a fresh session. Ask for the latest capture and its schedule using `get_capture_status`. If the client lists tools before login, sign in before trying to read a project. Check [project permissions](tools.md#project-setup-and-permissions) if you can see results but cannot change a schedule. Updating a plugin leaves your access unchanged.
+
 ## What to ask
 
 Once connected, ask in plain language. For example:

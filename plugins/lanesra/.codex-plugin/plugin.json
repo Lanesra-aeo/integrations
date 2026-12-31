@@ -1,7 +1,7 @@
 {
   "name": "lanesra",
-  "version": "1.1.0",
-  "description": "Compare brand visibility in AI answers, trace citations and check capture schedules. With the right permissions you can also set up projects and track prompts.",
+  "version": "1.2.0",
+  "description": "Compare AI visibility by audience, trace citations and check website access. With permission, set up projects and choose competitors for each business area.",
   "author": {
     "name": "Lanesra AI",
     "email": "support@lanesra.ai",
@@ -18,7 +18,7 @@
   "interface": {
     "displayName": "Lanesra",
     "shortDescription": "Track brand visibility in AI",
-    "longDescription": "See how often AI answers mention your brand, compare competitors and trace citations to their sources. Check the last capture and its schedule. New connections start with read access. With permission, you can set up a project and choose prompts to track.",
+    "longDescription": "See how often AI answers mention your brand, which sources they cite and where audiences differ. Check the latest website access report and cited page counts. Connections start with read access. With permission, you can choose competitors by business area, track prompts and change capture schedules.",
     "developerName": "Lanesra AI",
     "category": "Data & Analytics",
     "capabilities": [
@@ -33,8 +33,8 @@
     "termsOfServiceURL": "https://lanesra.ai/terms-of-service",
     "defaultPrompt": [
       "Which Lanesra projects can I access?",
-      "When did my latest capture finish, and is the project set to run daily?",
-      "Which sources mention competitors more often than my brand?"
+      "How does our visibility compare across audiences over the past seven days?",
+      "Has Lanesra finished reading the pages cited in the latest capture?"
     ],
     "composerIcon": "./assets/lanesra.png",
     "logo": "./assets/lanesra.png",

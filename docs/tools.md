@@ -23,15 +23,19 @@ Text written by AI engines (answers, the words they use about your brand, their 
 | `get_article_options` | `project`, `action`, `locale` | What can be chosen when writing an article for an action: the writer models with their credits, the types, lengths and languages, and the suggested type |
 | `get_cited_not_named` | `project`, period, filters | How often each brand's own site is cited in answers that never name the brand |
 | `get_topic_rankings` | `project`, period, filters, `brandsPerTopic` (default 10) | The brand rankings per topic (`topics`) and per business area (`areas`) |
-| `get_perception` | `project`, period, filters, `limit` (1 to 100, default 30) | The framing terms engines use about your brand, most used first, with the answers that used them, and notes on how answers compare your brand |
+| `get_perception` | `project`, period, filters, `limit` (1 to 100, default 30) | Praise and criticism of your brand with reasons, quotes and answer IDs. NPS is reported separately. |
 | `get_prompt_detail` | `project`, `prompt`, period, filters | One prompt: its figures, the brands ranked over its answers, the pages and domains they cite, the share by page format, and the regions |
 | `get_search_fanouts` | `project`, period, filters, `prompt`, `limit` (1 to 100, default 25) | The web searches engines ran while answering, grouped, with how often each retrieved and cited your pages, and the site cited instead |
 | `get_answers` | `project`, `prompt`, period, `engines`, `limit` (1 to 50, default 20), `cursor` | One prompt's answers, newest first, a page at a time: each one's `answerId`, engine, opening text, the brands it names and the pages it cites. `nextCursor` gives the next page |
 | `get_answer` | `project`, `answerId` | One answer's whole text |
 | `get_fact_accuracy` | `project`, period, `examples` (0 to 5, default 2) | Whether AI answers get your brand's facts right: each fact's verdicts with examples, your competitors' facts, which kinds of claim your fact sheet can check, and facts that changed at their source |
-| `get_capture_status` | `project` | The schedule, whether a capture is running and how the last one ended |
+| `get_capture_status` | `project` | The schedule, latest run status, unit outcomes and per-audience results |
 | `get_reports` | `project`, `limit` (1 to 100, default 20) | The project's reports, newest first: each one's `id`, status, period and markets, and for a ready one, PDF and HTML download links that open in a browser signed in to Lanesra, until 90 days after it was built. After the usual JSON, a second text block holds the list as Markdown |
 | `get_ai_referrals` | `project`, `locale`, `days` (7, 30 or 90) | Visits AI assistants send to your site and what they convert, from Google Analytics. Offered where AI referrals is turned on |
+| `get_page_read_progress` | `project` | Live cited page counts during reading. Check `pagesReadAt` for completion. An absent counter alone does not mean reading is finished. |
+| `get_site_checks` | `project` | The last homepage, menu HTML and missing-page checks. No new request is sent to the site. |
+| `list_audiences` | `project` | Configured audiences with their status, prompt counts and instructions by language. The original prompt is called General. |
+| `compare_audiences` | `project`, period, filters | Compares each current audience to General on matching prompts, engines and days. The default window covers the last seven UTC days including today. If `ready` is false, report insufficient data instead of a zero gap. |
 | `get_agent_access` | `project` | Whether each AI engine can reach your website, from the latest check |
 | `get_webmcp_report` | `project` | What your site and competitors' sites offer AI agents through WebMCP. Offered where Agent experience is turned on |
 | `get_brand_archetype` | `project` | How AI engines read your brand's personality. Offered where Brand Archetype is turned on |
@@ -56,7 +60,7 @@ Change tools are offered only when the key's role makes changes, and only the on
 | Area | Tools |
 | --- | --- |
 | Project creation | `create_project` |
-| Guided setup | `start_project_setup`, `set_setup_profile`, `set_setup_topics`, `set_setup_prompts`, `get_project_setup`, `quote_project_setup`, `create_project_from_setup` |
+| Guided setup | `start_project_setup`, `set_setup_profile`, `set_setup_topics`, `set_setup_competitors`, `set_setup_prompts`, `get_project_setup`, `quote_project_setup`, `create_project_from_setup` |
 | Project settings | `set_capture_schedule`, `update_project_profile` |
 | Website checks | `start_agent_access_check`, `start_webmcp_check`, `retry_site_read` |
 | Prompts | `suggest_prompts`, `add_prompts`, `update_prompts`, `pause_prompts`, `resume_prompts`, `delete_prompts` |
@@ -108,19 +112,26 @@ Start with `list_projects` to confirm the workspace. Check the tools offered aft
   "name": "Acme", "domain": "example.com", "companyCountry": "NO",
   "market": "GB", "language": "en", "focusCities": ["London"],
   "industry": "Air travel", "products": ["Direct flights"],
-  "competitors": ["Example Air"], "engineIds": ["cloro:chatgpt"]
+  "competitors": ["Example Air"], "competitorTracking": "named",
+  "engineIds": ["cloro:chatgpt"]
 }
 ```
 
-This creates the project without starting a capture. Repeating the request for a site you already manage returns the existing project. Use the returned slug for subsequent calls.
+When you name competitors, ask the user whether to track only those brands (`competitorTracking: "named"`) or also discover others from AI answers (`"find"`). This example creates the project without starting a capture. Repeating the request for a site you already manage returns the existing project. Use the returned slug for subsequent calls.
 
-**Guided setup.** Start with `start_project_setup` and pass the returned `setup` to the profile, topics and prompts steps in order. Choose `by: "agent"` to supply values or `by: "lanesra"` for generation. Read `get_project_setup` between steps. A draft lasts seven days. Use `quote_project_setup` to check the price or set `firstRun: false` to skip the initial capture. Show the summary to the user. After approval, send the unchanged `summary`, `confirmationId` and `setup` to `create_project_from_setup` within ten minutes.
+**Guided setup.** Start with `start_project_setup` and pass the returned `setup` ID to each step. Read `get_project_setup` between steps. A draft lasts seven days.
+
+1. Set the profile and topics with `set_setup_profile` and `set_setup_topics`. Use `by: "agent"` to supply values or `by: "lanesra"` for generation.
+2. Ask which competitors to track in each business area. Call `set_setup_competitors` with the area labels from the draft. For each area with named brands, include the user's choice of `competitorTracking` ("named" or "find"). This replaces the lists for those areas. Other areas keep their settings.
+3. Set or generate questions with `set_setup_prompts`. If competitors change later, review any questions marked outdated before requesting a quote.
+
+Use `quote_project_setup` to check the price or set `firstRun: false` to skip the initial capture. Show the summary to the user. After approval, send the unchanged `summary`, `confirmationId` and `setup` to `create_project_from_setup` within ten minutes.
 
 **Prompts and schedules.** Setup accepts up to 25 prompts. For more, call `suggest_prompts` with the project and topic. Pass rejected drafts in `exclude` to avoid repeats. Confirm selected texts before using `add_prompts` for each topic, up to 50 per call subject to plan limits. On a daily schedule this can immediately spend credits. To run once, confirm the switch to `on_demand` before adding prompts, then quote and approve a single capture. `set_capture_schedule` takes `project` and `schedule` (`daily` or `on_demand`). Check `get_capture_status` afterward. An active capture continues.
 
 **Profile.** `update_project_profile` replaces only supplied lists of `products` and `focusCities`. Confirm replacements first. Use `addOwnDomains` and `removeOwnDomains` for secondary domains. The primary domain stays in place.
 
-**Website checks.** After confirmation, pass `project` and `confirm: true` to `start_agent_access_check` or `start_webmcp_check`. Read `get_agent_access` or `get_webmcp_report` for results. A blocked site read can be retried after five minutes using `retry_site_read`. If a price is quoted, ask for approval before setting `expectedMaxCredits`. Check `get_brand_archetype` for progress.
+**Website checks.** After confirmation, pass `project` and `confirm: true` to `start_agent_access_check` or `start_webmcp_check`. Read `get_agent_access` for engine access, `get_site_checks` for the homepage and links, or `get_webmcp_report` for WebMCP results. A blocked site read can be retried after five minutes using `retry_site_read`. If a price is quoted, ask for approval before setting `expectedMaxCredits`. Check `get_brand_archetype` for progress.
 
 ## Example: rankings for one market over a range
 

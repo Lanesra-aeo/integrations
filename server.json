@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "ai.lanesra/mcp",
   "title": "Lanesra",
-  "description": "Track AI brand visibility and citations, set up projects and manage capture schedules",
-  "version": "1.1.0",
+  "description": "Compare AI visibility by audience, check citations and set up projects with competitors by area",
+  "version": "1.2.0",
   "websiteUrl": "https://lanesra.ai",
   "repository": {
     "url": "https://github.com/Lanesra-aeo/integrations",

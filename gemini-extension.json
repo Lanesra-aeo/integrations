@@ -1,7 +1,7 @@
 {
   "name": "lanesra",
-  "version": "1.1.0",
-  "description": "Compare brand visibility in AI answers, trace citations and check capture schedules. With the right permissions you can also set up projects and track prompts.",
+  "version": "1.2.0",
+  "description": "Compare AI visibility by audience, trace citations and check website access. With permission, set up projects and choose competitors for each business area.",
   "mcpServers": {
     "lanesra": {
       "httpUrl": "https://app.lanesra.ai/mcp"

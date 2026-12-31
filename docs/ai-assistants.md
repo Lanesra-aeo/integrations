@@ -10,7 +10,9 @@ Sign in on Lanesra, choose your workspace and check the return address before ap
 
 ## Web and desktop assistants
 
-These steps create a custom connection in your account. Directory availability depends on each provider. If you already connected Lanesra, try asking which projects you can see before creating another entry.
+In Claude, open [Lanesra by Lanesra AI](https://claude.ai/plugins/id/plugin_01LucRPnJBDr8yizzvUVCmXR) and choose **Connect**. Confirm that the server is `https://app.lanesra.ai/mcp`. If you already connected Lanesra, ask which projects you can see before adding another entry.
+
+For a custom connection, use the steps below. Availability depends on your plan and workspace settings.
 
 | Assistant | Where to add Lanesra |
 | --- | --- |
@@ -45,6 +47,9 @@ Keep the existing server URL. Refresh the tool list in the client or start a fre
 
 Once connected, ask in plain language. For example:
 
+- "How many cited pages has Lanesra read from the latest capture? Is reading complete?"
+- "What did the latest site check report about my homepage and navigation? Do not run another check."
+- "Compare visibility across project audiences over the last seven days. Flag any audience with too few answers."
 - "What's my AI visibility this week, and where do I rank among tracked brands?"
 - "Which sources does AI read when it recommends a competitor instead of me?"
 - "Has my visibility moved in the last 30 days?"
